@@ -1,0 +1,150 @@
+document.addEventListener('DOMContentLoaded', function () {
+            
+    // --- Lógica del Menú Móvil del Dashboard ---
+    const menuButton = document.getElementById('mobile-menu-button-dash');
+    const mobileMenu = document.getElementById('mobile-menu-dash');
+    
+    if (menuButton) {
+        menuButton.addEventListener('click', function () {
+            if(mobileMenu) mobileMenu.classList.toggle('hidden');
+        });
+    }
+
+    // --- Lógica de Navegación de Apuntes de FÍSICA ---
+     const setupCourseNotesToggle = (courseId, notesData) => {
+        const section = document.getElementById(courseId);
+        if (!section) return;
+
+        const summaryView = section.querySelector(`#${courseId}-summary`);
+        const notesIndexView = section.querySelector(`#${courseId}-notes`);
+        const showNotesBtn = section.querySelector(`#show-${courseId}-notes-btn`);
+        const backToSummaryBtn = section.querySelector(`#back-to-${courseId}-summary-btn`);
+
+        if (showNotesBtn) {
+            showNotesBtn.addEventListener('click', () => {
+                summaryView.classList.remove('active'); // <-- CORREGIDO
+                notesIndexView.classList.add('active'); // <-- CORREGIDO
+            });
+        }
+
+        if (backToSummaryBtn) {
+            backToSummaryBtn.addEventListener('click', () => {
+                notesIndexView.classList.remove('active'); // <-- CORREGIDO
+                summaryView.classList.add('active'); // <-- CORREGIDO
+            });
+        }
+
+        notesData.forEach(note => {
+            const topicView = section.querySelector(`#${courseId}-topic-${note.id}`);
+            if (!topicView) return; 
+            
+            const showTopicBtn = section.querySelector(`#show-${note.id}-notes-btn`);
+            const backToIndexBtn = topicView.querySelector(`#back-to-${courseId}-index-btn${note.backBtnId ? '-' + note.backBtnId : ''}`);
+
+            if (showTopicBtn) {
+                showTopicBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    notesIndexView.classList.remove('active'); // <-- CORREGIDO
+                    topicView.classList.add('active'); // <-- CORREGIDO
+                });
+            }
+
+            if (backToIndexBtn) {
+                backToIndexBtn.addEventListener('click', () => {
+                    topicView.classList.remove('active'); // <-- CORREGIDO
+                    notesIndexView.classList.add('active'); // <-- CORREGIDO
+                });
+            }
+        });
+    };
+
+    setupCourseNotesToggle('fisica', [
+        { id: 'newton', backBtnId: null },
+        { id: 'cinematica', backBtnId: 'cinematica' },
+        { id: 'proyectiles', backBtnId: 'proyectiles' }
+    ]);
+    
+    // --- Lógica de To-Do List (Simplificada para esta página) ---
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const todoList = document.getElementById('todo-list');
+    let tasks = [
+        { id: 2, text: 'Terminar reporte de laboratorio.', completed: true }
+    ]; // Tareas solo para esta página
+
+    function renderTasks() {
+        if (!todoList) return; // Salir si no hay lista de tareas en esta página
+        
+        todoList.innerHTML = ''; // Limpiar lista
+        if (tasks.length === 0) {
+            todoList.innerHTML = `<p class="text-noduv-gris-medio text-center">¡No hay tareas pendientes! 🎉</p>`;
+            return;
+        }
+
+        tasks.forEach(task => {
+            const taskItem = document.createElement('div');
+            taskItem.className = 'task-item flex items-center justify-between p-3 bg-noduv-fondo rounded-lg';
+            taskItem.dataset.id = task.id;
+            
+            const label = document.createElement('label');
+            label.className = 'flex items-center flex-grow cursor-pointer';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = task.completed;
+            checkbox.className = 'h-4 w-4 rounded border-gray-300 text-noduv-celeste focus:ring-noduv-celeste';
+            
+            const span = document.createElement('span');
+            span.textContent = task.text;
+            span.className = `ml-3 ${task.completed ? 'line-through text-noduv-gris-medio' : 'text-noduv-texto'}`;
+            
+            label.appendChild(checkbox);
+            label.appendChild(span);
+
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = '✖';
+            deleteButton.className = 'delete-btn ml-4 text-noduv-gris-medio hover:text-noduv-error transition-colors';
+            
+            taskItem.appendChild(label);
+            taskItem.appendChild(deleteButton);
+            todoList.appendChild(taskItem);
+        });
+    }
+
+    if(todoForm) {
+        todoForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = todoInput.value.trim();
+            if (text) {
+                tasks.push({ id: Date.now(), text, completed: false });
+                todoInput.value = '';
+                renderTasks();
+            }
+        });
+    }
+
+    if(todoList) {
+        todoList.addEventListener('click', function(e) {
+            const taskItem = e.target.closest('.task-item');
+            if (!taskItem) return;
+
+            const taskId = Number(taskItem.dataset.id);
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            if (e.target.matches('input[type="checkbox"]')) {
+                task.completed = e.target.checked;
+            } else if (e.target.matches('.delete-btn')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+            } else if (e.target.closest('label')) {
+                task.completed = !task.completed;
+            }
+            
+            renderTasks();
+        });
+    }
+
+    // Render inicial
+    renderTasks();
+
+});
